@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Retro Pocket Battle</title>
+    <style>
+        :root { --pk-green: #8bac0f; --pk-dark: #0f380f; --pk-light: #9bbc0f; --pk-border: #306230; }
+        body { background: #222; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Courier New', monospace; text-transform: uppercase; }
+        
+        /* Game Screen */
+        #screen { width: 320px; height: 288px; background: var(--pk-light); border: 15px solid #555; border-radius: 10px; position: relative; overflow: hidden; color: var(--pk-dark); }
+        
+        /* Battle Layout */
+        .entity { position: absolute; font-size: 50px; }
+        #enemy { top: 20px; right: 30px; text-align: right; }
+        #player { bottom: 80px; left: 30px; }
+        
+        /* HP Boxes */
+        .hp-box { position: absolute; background: var(--pk-green); border: 2px solid var(--pk-dark); padding: 4px; width: 120px; font-size: 12px; font-weight: bold; }
+        #enemy-stats { top: 20px; left: 20px; }
+        #player-stats { bottom: 90px; right: 20px; }
+        .hp-bar { height: 6px; background: var(--pk-dark); width: 100%; margin-top: 4px; transition: width 0.4s ease; }
+
+        /* Dialog & Menu */
+        #message-box { position: absolute; bottom: 0; width: 100%; height: 70px; background: #fff; border-top: 4px double var(--pk-dark); display: flex; flex-direction: column; }
+        #text { padding: 8px; font-size: 14px; line-height: 1.2; flex-grow: 1; }
+        #menu { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--pk-dark); height: 100%; background: #fff; }
+        button { border: 1px solid var(--pk-dark); background: none; font-family: inherit; font-weight: bold; cursor: pointer; font-size: 12px; }
+        button:hover { background: var(--pk-green); }
+        button:disabled { color: #aaa; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div id="screen">
+    <div id="enemy-stats" class="hp-box">
+        CHARIZARD Lv50
+        <div class="hp-bar" id="enemy-hp"></div>
+    </div>
+    <div id="enemy" class="entity">🔥</div>
+
+    <div id="player" class="entity">💧</div>
+    <div id="player-stats" class="hp-box">
+        BLASTOISE Lv50
+        <div class="hp-bar" id="player-hp"></div>
+    </div>
+
+    <div id="message-box">
+        <div id="text">What will BLASTOISE do?</div>
+        <div id="menu">
+            <button onclick="handleMove('WATER GUN', 'water')">WATER GUN</button>
+            <button onclick="handleMove('TACKLE', 'normal')">TACKLE</button>
+            <button onclick="handleMove('SURF', 'water')">SURF</button>
+            <button onclick="handleMove('RECOVER', 'heal')">RECOVER</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let pHP = 100, eHP = 100, isTurn = true;
+
+    function handleMove(name, type) {
+        if (!isTurn) return;
+        isTurn = false;
+        toggleMenu(false);
+
+        let damage = type === 'heal' ? 0 : Math.floor(Math.random() * 15) + 10;
+        let msg = `BLASTOISE used ${name}!`;
+
+        if (type === 'water') {
+            damage = Math.floor(damage * 2); // Super Effective against Fire!
+            msg += " It's super effective!";
+        }
+
+        if (type === 'heal') {
+            pHP = Math.min(100, pHP + 30);
+            msg = "BLASTOISE recovered HP!";
+        } else {
+            eHP = Math.max(0, eHP - damage);
+        }
+
+        updateUI(msg);
+
+        if (eHP > 0) {
+            setTimeout(enemyTurn, 1500);
+        } else {
+            setTimeout(() => updateUI("Enemy CHARIZARD fainted!"), 1500);
+        }
+    }
+
+    function enemyTurn() {
+        let dmg = Math.floor(Math.random() * 15) + 5;
+        pHP = Math.max(0, pHP - dmg);
+        updateUI(`CHARIZARD used FLAMETHROWER! dealt ${dmg} dmg.`);
+        
+        if (pHP > 0) {
+            setTimeout(() => {
+                updateUI("What will BLASTOISE do?");
+                toggleMenu(true);
+                isTurn = true;
+            }, 1500);
+        } else {
+            setTimeout(() => updateUI("BLASTOISE fainted..."), 1500);
+        }
+    }
+
+    function updateUI(msg) {
+        document.getElementById('text').innerText = msg;
+        document.getElementById('player-hp').style.width = pHP + "%";
+        document.getElementById('enemy-hp').style.width = eHP + "%";
+    }
+
+    function toggleMenu(show) {
+        document.getElementById('menu').style.display = show ? 'grid' : 'none';
+    }
+</script>
+
+</body>
+</html>
